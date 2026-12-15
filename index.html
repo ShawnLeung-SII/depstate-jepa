@@ -1,28 +1,528 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DepState-JEPA: Learning Depth-Grounded State Representation for Visual Perception and Manipulation</title><meta name="description" content="DepState-JEPA connects RGB-D scene geometry, action-conditioned feature prediction, and robot manipulation through a shared depth-grounded latent state."><meta name="theme-color" content="#fbfbfd"><link rel="canonical" href="https://shawnleung-sii.github.io/depstate-jepa/"><meta property="og:url" content="https://shawnleung-sii.github.io/depstate-jepa/"><meta property="og:title" content="DepState-JEPA"><meta property="og:description" content="From where things are to what actions change."><meta property="og:image" content="https://shawnleung-sii.github.io/depstate-jepa/assets/teaser.webp"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="assets/project-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=20261022-buttons"><link rel="stylesheet" href="research.css?v=20261105-authors"/></head>
-<body><a class="skip" href="#abstract">Skip to content</a>
-<div class="site-nav"><div class="nav-inner"><a class="nav-brand" href="#home"><span class="brand-symbol" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none"><defs><linearGradient id="depstateMarkGradient" x1="7" y1="10" x2="34" y2="33" gradientUnits="userSpaceOnUse"><stop stop-color="#6D9ED4"/><stop offset="1" stop-color="#9164BD"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="11" fill="#F2EEF8"/><path d="m7.5 26 12.5 7 12.5-7M7.5 21.5l12.5 7 12.5-7" stroke="url(#depstateMarkGradient)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m7.5 17 12.5-7 12.5 7L20 24 7.5 17Z" fill="url(#depstateMarkGradient)" fill-opacity=".12" stroke="url(#depstateMarkGradient)" stroke-width="1.5" stroke-linejoin="round"/><path d="m14 13.5 12.5 7M26 13.5l-12.5 7" stroke="url(#depstateMarkGradient)" stroke-width="1" opacity=".55"/><circle cx="20" cy="17" r="2" fill="url(#depstateMarkGradient)"/></svg></span> DepState-JEPA</a><nav class="quicknav" aria-label="Page sections"><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#spatial">Perception</a><a href="#prediction">Prediction</a><a href="#control">Robotics</a><a href="#demos">Demos</a><a href="#ablations">Ablations</a><a href="#bibtex">Citation</a></nav></div></div>
-<header class="research-hero" id="home"><div class="container"><div class="logo-strip"><div class="institution-logos" aria-label="Author institutions"><a href="https://www.fudan.edu.cn/" title="Fudan University" target="_blank" rel="noopener"><img src="assets/logo-fdu.webp" alt="Fudan University" width="222" height="64"></a><a href="https://www.sii.edu.cn/" title="Shanghai Innovation Institute" target="_blank" rel="noopener"><img src="assets/logo-sii.svg" alt="Shanghai Innovation Institute" width="285" height="80"></a><a href="https://www.sjtu.edu.cn/" title="Shanghai Jiao Tong University" target="_blank" rel="noopener"><img src="assets/logo-sjtu-horizontal.webp" alt="Shanghai Jiao Tong University" width="600" height="197"></a><a href="https://www.sdu.edu.cn/" title="Shandong University" target="_blank" rel="noopener"><img class="sdu" src="assets/logo-sdu.svg" alt="Shandong University" width="524" height="162"></a><a href="https://www.zju.edu.cn/" title="Zhejiang University" target="_blank" rel="noopener"><img class="zju" src="assets/logo-zju-blue.svg" alt="Zhejiang University" width="192" height="57"></a></div></div><p class="hero-kicker"><span></span> GEOMETRY · PREDICTION · MANIPULATION</p><h1><span class="gradient-text">DepState</span><span class="hero-suffix">-JEPA</span><span class="paper-title-text">Learning Depth-Grounded State Representation<br>for Visual Perception and Manipulation</span></h1><div class="research-team"><div class="authors"><span>Xiujian Liang<sup>1,2</sup></span> <span>Liuyuan Na<sup>2,3</sup></span> <span>Zehao Du<sup>3</sup></span> <span>Jiacheng Xu<sup>4</sup></span> <span>Weixi Song<sup>5,2</sup></span><span>Mingyang Sun<sup>5,2</sup></span> <span>Xingjun Ma<sup>1,2</sup></span> <span>Cewu Lu<sup>2,3</sup></span> <span>Jianhua Sun<sup>2,3</sup></span></div><div class="affiliations"><span><sup>1</sup> Fudan University</span><span><sup>2</sup> Shanghai Innovation Institute</span><span><sup>3</sup> Shanghai Jiao Tong University</span><span><sup>4</sup> Shandong University</span><span><sup>5</sup> Zhejiang University</span></div></div><div class="resources"><a aria-label="DepState-JEPA on arXiv" class="resource arxiv-resource" href="https://arxiv.org/abs/2610.29246" rel="noopener" target="_blank" title="arXiv:2610.29246"><img src="assets/arxiv-logo.svg" alt="arXiv" width="56" height="24"/></a><button class="resource" disabled=""><svg aria-hidden="true" viewbox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"></path></svg> Code <small>(coming soon)</small></button><a class="resource" href="#demos"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="m9 5 11 7-11 7z"></path></svg> Demos</a><a class="resource" href="#bibtex"><span aria-hidden="true">{ }</span> BibTeX</a></div>
-<div class="hero-film"><div class="film-grid"><div class="film-channel"><video id="hero-rgb" autoplay muted loop playsinline preload="metadata" poster="assets/cup-1.jpg" aria-label="RGB observation of real-robot cup picking and placing"><source src="assets/cup-1-rgb.mp4" type="video/mp4"></video><span class="channel-label"><i></i> RGB OBSERVATION</span></div><div class="film-channel"><video id="hero-depth" autoplay muted loop playsinline preload="metadata" poster="assets/hero-depth.jpg" aria-label="Depth observation of the same real-robot cup manipulation"><source src="assets/cup-1-depth.mp4" type="video/mp4"></video><span class="channel-label"><i></i> DEPTH OBSERVATION</span></div></div><div class="film-controls"><span class="film-story">From where things are <span>→</span> what actions change.</span><div><span id="film-clock">00:00</span><span class="film-separator">/</span><span id="film-length">--:--</span><button id="film-toggle" aria-label="Pause overview video">Ⅱ</button></div></div></div>
-<div class="research-facts"><div><span class="fact-label">REPRESENTATION</span><strong>RGB + Depth</strong><p>Complementary observations</p></div><div><span class="fact-label">GEOMETRY</span><strong>One shared state</strong><p>Grounded in metric 3D space</p></div><div><span class="fact-label">PREDICTION</span><strong>32-step forecasts</strong><p>Conditioned visual features</p></div><div><span class="fact-label">CONTROL</span><strong>Sim-to-real</strong><p>Visual-goal robot manipulation</p></div></div>
-</div></header>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DepState-JEPA · Depth-Grounded State Representation</title>
+  <meta name="description" content="DepState-JEPA connects RGB-D scene geometry, action-conditioned feature prediction, and robot manipulation through a shared depth-grounded latent state.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="canonical" href="https://shawnleung-sii.github.io/depstate-jepa/">
+  <meta property="og:url" content="https://shawnleung-sii.github.io/depstate-jepa/">
+  <meta property="og:title" content="DepState-JEPA">
+  <meta property="og:description" content="From where things are to what actions change.">
+  <meta property="og:image" content="https://shawnleung-sii.github.io/depstate-jepa/assets/teaser.webp">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/project-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#abstract">Skip to content</a>
 
-<main><div class="container teaser"><div class="section-intro"><p class="eyebrow">THE BIG PICTURE</p><h2>Understand the scene.<br>Anticipate the change.</h2></div><figure class="teaser-figure"><button class="figure-zoom" data-zoom="assets/teaser.webp" aria-label="Enlarge From where things are to what actions change."><img src="assets/teaser.webp" loading="lazy" decoding="async" alt="DepState-JEPA connects complementary RGB and depth observations, a depth-grounded shared state, and visual perception and manipulation." width="2000" height="724"><span aria-hidden="true">↗</span></button><figcaption><strong>From where things are to what actions change.</strong> Complementary RGB and depth observations ground a common state in metric 3D space. DepState connects spatial queries, action-conditioned feature forecasting, and robot manipulation.</figcaption></figure></div>
-<section id="abstract"><div class="container reading"><h2>Abstract</h2><p>Predictive representations for robot manipulation should connect scene geometry with the state changes induced by actions. Our intuition is that understanding what an action will change starts with understanding where things are: complementary RGB and depth observations ground a common scene representation from which to infer those changes. Guided by this intuition, we introduce DepState-JEPA, a dual-stream RGB–Depth joint-embedding predictive architecture that connects spatial understanding with action-conditioned prediction through a shared latent state, DepState. Built on V-JEPA 2.1, the framework uses depth both as a complementary observation stream and to ground both modalities in metric 3D space, aggregating shared information into DepState while retaining modality-private features for decoding. Ray-conditioned readouts predict local features without target depth; after an action-conditioned transition, the same decoders predict future RGB and depth features using the predicted state and fixed initial private features. Robot-state readouts provide recursive proprioceptive inputs; object-trajectory supervision and calibrated forward kinematics shape state learning through motion targets and joint–TCP consistency. Comparisons show stronger RGB-encoder transfer after RGB-D adaptation, feature completion, conditioned visual forecasting, and manipulation success. Within-model ablations identify contributions from depth content, metric coordinates, and future-state matching, with additional control gains from FK regularization.</p></div></section>
-<section class="tinted" id="insight"><div class="container"><p class="eyebrow">GEOMETRY → SHARED STATE → ACTION PREDICTION</p><h2>RGB tells what. Depth tells where.<br>DepState connects both to what happens next.</h2><div class="contributions"><article><span class="number">01 / COMPLEMENTARY OBSERVATIONS</span><h3>Ground perception in 3D</h3><p>Independent RGB and depth encoders capture appearance and geometry. Visible metric depth places both streams in a common 3D coordinate frame.</p></article><article><span class="number">02 / A COMMON STATE INTERFACE</span><h3>Share what should evolve</h3><p>DepState aggregates shared information. Private features preserve modality-specific decoding detail and stay fixed throughout temporal rollout.</p></article><article><span class="number">03 / ACTION-CONDITIONED DYNAMICS</span><h3>Connect perception to action</h3><p>Learned transitions evolve DepState under actions and proprioception. Unified readouts support feature prediction, robot-state prediction, and manipulation.</p></article></div></div></section>
-<section id="method"><div class="container"><p class="eyebrow">METHOD</p><h2>One depth-grounded state. Spatial and temporal readouts.</h2><figure class=""><button class="figure-zoom" data-zoom="assets/method.webp" aria-label="Enlarge A shared interface between geometry and dynamics."><img src="assets/method.webp" loading="lazy" decoding="async" alt="Architecture with independent encoders, metric 3D grounding, shared-private projection, action-conditioned transitions and ray-conditioned decoding." width="2200" height="1287"><span aria-hidden="true">↗</span></button><figcaption><strong>A shared interface between geometry and dynamics.</strong> Visible depth and camera calibration ground both streams in 3D. Learned aggregation constructs DepState, while private features retain modality-specific decoding detail. The same readouts decode current or predicted states. Input scenes in this diagram are illustrative.</figcaption></figure><div class="method-copy"><article><h3>Depth-grounded state construction</h3><p>RGB and depth features are lifted using visible depth and camera intrinsics. Shared–private projections separate the aggregation pathway from modality-specific decoding pathways. Learned queries aggregate shared content into DepState.</p></article><article><h3>Ray-conditioned feature prediction</h3><p>Local features are queried by camera rays without using target depth. The same decoders support masked completion and future visual feature prediction, with the initial private memory fixed during temporal rollout.</p></article><article><h3>Physically supervised dynamics</h3><p>Action-conditioned transitions predict the next state. Robot-state heads supply recursive proprioception; object-trajectory supervision and calibrated forward kinematics provide motion targets and joint–TCP consistency during training.</p></article></div><div class="training"><div><span class="number">STAGE A</span><h3>RGB-D adaptation</h3><p>Learn spatial and temporal representations from images and video through masked shared-feature completion and dense modality-feature prediction.</p></div><div><span class="number">STAGE B</span><h3>Robot post-training</h3><p>Learn action-conditioned transitions and physical readouts, with future-state matching, feature targets, physical supervision, and RGB-D replay.</p></div></div></div></section>
-<section id="spatial" class="tinted"><div class="container"><p class="eyebrow">SPATIAL PERCEPTION</p><h2>Stronger visual representations after RGB-D adaptation.</h2><p class="explanation">Frozen probes evaluate monocular depth estimation on NYUv2 and semantic segmentation on VOC12. A separate masked RGB-D completion protocol evaluates the shared state and its decoding paths on held-out LingBot-Depth scenes.</p><div class="metrics"><div><strong>0.088</strong><span>NYUv2 AbsRel ↓</span></div><div><strong>86.0</strong><span>VOC12 mIoU ↑</span></div><div><strong>0.951</strong><span>Completion cosine ↑</span></div></div><div class="table-scroll" tabindex="0" role="region" aria-label="spatial comparison table"><table><thead><tr><th scope="col">Method</th><th scope="col">NYUv2 AbsRel ↓</th><th scope="col">NYUv2 RMSE ↓</th><th scope="col">VOC12 mIoU ↑</th><th scope="col">Completion L1 ↓</th><th scope="col">Completion cosine ↑</th></tr></thead><tbody><tr class=""><th scope="row">LeJEPA</th><td>0.137</td><td>0.490</td><td>76.0</td><td>0.352</td><td>0.891</td></tr><tr class=""><th scope="row">V-JEPA 2</th><td>0.188</td><td>0.642</td><td>63.9</td><td>0.428</td><td>0.843</td></tr><tr class=""><th scope="row">V-JEPA 2.1</th><td>0.098</td><td>0.350</td><td>84.7</td><td>0.298</td><td>0.931</td></tr><tr class=""><th scope="row">3D-JEPA †</th><td>—</td><td>—</td><td>—</td><td>0.283</td><td>0.938</td></tr><tr class=""><th scope="row">LeMuMo-JEPA †</th><td>0.097</td><td>0.345</td><td>84.2</td><td>0.291</td><td>0.936</td></tr><tr class=""><th scope="row">JEPADepth</th><td>0.090</td><td>0.323</td><td>84.5</td><td>0.312</td><td>0.923</td></tr><tr class="ours"><th scope="row">DepState-JEPA <span class="ours-tag">Ours</span></th><td>0.088</td><td>0.316</td><td>86.0</td><td>0.247</td><td>0.951</td></tr></tbody></table></div><p class="table-note">Linear probes on NYUv2 and VOC12 use frozen encoders. Completion is measured on held-out LingBot-Depth scenes, with identical RGB/depth masks and masked-region scoring against shared frozen references. 3D-JEPA is not evaluated for RGB probes because it takes point clouds. † Method-specific adaptation.</p><div class="gallery-tabs" role="group" aria-label="Spatial visualization"><button class="gallery-tab" data-spatial="depth" aria-pressed="true">Monocular depth estimation</button><button class="gallery-tab" data-spatial="segmentation" aria-pressed="false">Semantic segmentation</button></div><figure class="gallery-panel"><button class="figure-zoom" id="spatial-zoom" data-zoom="assets/spatial-depth.webp" aria-label="Enlarge spatial comparison"><img id="spatial-image" src="assets/spatial-depth.webp" loading="lazy" decoding="async" alt="Monocular depth estimation comparisons on NYUv2 from the paper." width="2600" height="1656"><span aria-hidden="true">↗</span></button><figcaption><strong id="spatial-caption-title">Monocular depth estimation on NYUv2.</strong> <span id="spatial-caption">Task-specific probes read frozen encoder features. RGB inputs and ground-truth depth are shown as references, with a common metric color scale for predicted depth.</span></figcaption></figure></div></section>
-<section id="prediction"><div class="container"><p class="eyebrow">VISUAL PREDICTION</p><h2>Predict representations across time.</h2><p class="explanation">Starting from matched observations, the model predicts future visual features without future images. The comparison below supplies recorded actions and proprioception at each step and reports cosine similarity in a common RGB reference space.</p><div class="table-scroll" tabindex="0" role="region" aria-label="temporal comparison table"><table><thead><tr><th scope="col">Method</th><th scope="col">1 step ↑</th><th scope="col">8 steps ↑</th><th scope="col">16 steps ↑</th><th scope="col">24 steps ↑</th><th scope="col">32 steps ↑</th></tr></thead><tbody><tr class=""><th scope="row">V-JEPA 2-AC</th><td>0.916</td><td>0.792</td><td>0.701</td><td>0.646</td><td>0.598</td></tr><tr class=""><th scope="row">V-JEPA 2.1-AC</th><td>0.967</td><td>0.874</td><td>0.781</td><td>0.702</td><td>0.636</td></tr><tr class=""><th scope="row">3D-JEPA-AC †</th><td>0.968</td><td>0.879</td><td>0.789</td><td>0.711</td><td>0.647</td></tr><tr class=""><th scope="row">LeMuMo-JEPA-AC †</th><td>0.969</td><td>0.882</td><td>0.778</td><td>0.694</td><td>0.627</td></tr><tr class="ours"><th scope="row">DepState-JEPA-AC <span class="ours-tag">Ours</span></th><td>0.976</td><td>0.903</td><td>0.851</td><td>0.811</td><td>0.779</td></tr></tbody></table></div><p class="table-note">Frozen linear readouts map predictions into a shared V-JEPA 2.1 RGB reference space. Readouts remain fixed across horizons; initial private memory remains fixed during DepState-JEPA rollout. This forecasting protocol uses recorded proprioception; control rollouts use predicted proprioception. † Method-specific action-conditioned adaptation.</p><div class="figure-gap"><figure class=""><button class="figure-zoom" data-zoom="assets/predictions.webp" aria-label="Enlarge Complete the present. Forecast future features."><img src="assets/predictions.webp" loading="lazy" decoding="async" alt="PCA visualizations of spatial completion and multi-step visual feature forecasting." width="2000" height="851"><span aria-hidden="true">↗</span></button><figcaption><strong>Complete the present. Forecast future features.</strong> The paper visualizes masked spatial completion and temporal predictions using PCA colors. These are feature-space visualizations, rather than generated RGB images. Temporal comparisons are conditioned on recorded actions and proprioception.</figcaption></figure></div></div></section>
-<section id="control" class="tinted"><div class="container"><p class="eyebrow">EMBODIED LEARNING & CONTROL</p><h2>From learned predictions to robot manipulation.</h2><p class="explanation">The paper evaluates both online policy learning on imagined trajectories and latent model predictive control. Simulation-trained models also transfer to real-world drawer and cup tasks using visual-goal MPC.</p><div class="metrics"><div><strong>90.1%</strong><span>Meta-World · latent MPC</span></div><div><strong>81.1%</strong><span>Real-world drawer success</span></div><div><strong>78.9%</strong><span>Real-world cup success</span></div></div><div class="table-scroll" tabindex="0" role="region" aria-label="Policy learning, latent planning, and sim-to-real comparison"><table class="control-table"><thead><tr><th rowspan="2" scope="col">Method</th><th colspan="2" scope="colgroup">Online policy learning</th><th colspan="2" scope="colgroup">Latent MPC</th><th colspan="2" scope="colgroup">Sim-to-real MPC</th></tr><tr><th scope="col">DMC return ↑</th><th scope="col">MW success (%) ↑</th><th scope="col">DMC return ↑</th><th scope="col">MW success (%) ↑</th><th scope="col">Drawer (%) ↑</th><th scope="col">Cup (%) ↑</th></tr></thead><tbody><tr><th scope="row">V-JEPA 2-AC</th><td>682.4 <small>± 14.7</small></td><td>52.8 <small>± 2.8</small></td><td>736.5 <small>± 15.3</small></td><td>66.4 <small>± 2.4</small></td><td>45.6 <small>± 5.1</small></td><td>41.1 <small>± 5.1</small></td></tr><tr><th scope="row">V-JEPA 2.1-AC</th><td>763.8 <small>± 15.4</small></td><td>68.6 <small>± 2.3</small></td><td>807.2 <small>± 15.0</small></td><td>81.2 <small>± 2.6</small></td><td>66.7 <small>± 6.7</small></td><td>64.4 <small>± 5.1</small></td></tr><tr><th scope="row">3D-JEPA-AC †</th><td>784.4 <small>± 12.6</small></td><td>72.3 <small>± 2.6</small></td><td>826.4 <small>± 18.2</small></td><td>85.6 <small>± 3.2</small></td><td>73.3 <small>± 5.8</small></td><td>71.1 <small>± 5.1</small></td></tr><tr><th scope="row">LeMuMo-JEPA-AC †</th><td>790.4 <small>± 16.1</small></td><td>73.2 <small>± 2.5</small></td><td>837.5 <small>± 13.6</small></td><td>87.8 <small>± 2.2</small></td><td>75.6 <small>± 6.9</small></td><td>74.4 <small>± 8.4</small></td></tr><tr class="ours"><th scope="row">DepState-JEPA-AC</th><td>813.2 <small>± 14.3</small></td><td>77.1 <small>± 2.8</small></td><td>857.8 <small>± 17.8</small></td><td>90.1 <small>± 2.8</small></td><td>81.1 <small>± 5.1</small></td><td>78.9 <small>± 3.8</small></td></tr></tbody></table></div><p class="table-note">DMC: task-averaged episode return over 20 tasks. Meta-World: average success over 50 tasks. Sim-to-real: full-task success over three seeds, 30 trials per seed. † Method-specific action-conditioned adaptation. Complete-system comparisons use the pretraining and capacity stated in the paper.</p><div class="figure-gap"><figure class=""><button class="figure-zoom" data-zoom="assets/robot-setup.webp" aria-label="Enlarge Matched environments, from simulation to the real robot."><img src="assets/robot-setup.webp" loading="lazy" decoding="async" alt="Simulation and real-world workspaces with two viewpoints of RGB-D manipulation rollouts." width="2600" height="1096"><span aria-hidden="true">↗</span></button><figcaption><strong>Matched environments, from simulation to the real robot.</strong> Simulation-trained models remain frozen during real-world visual-goal MPC. The evaluation covers drawer opening and closing, and cup picking and placing. Multiple views record RGB and depth observations.</figcaption></figure></div></div></section>
-<section id="demos"><div class="container"><p class="eyebrow">REAL-ROBOT DEMONSTRATIONS</p><h2>Watch the robot through RGB and depth.</h2><p class="explanation">Explore recorded executions across three action sequences, two camera viewpoints, and two observation modalities. Drawer opening and closing are phases of the full drawer task; the cup sequence shows picking and placing.</p><div class="gallery-tabs task-tabs" role="group" aria-label="Choose manipulation sequence"><button class="gallery-tab" data-task="drawer" aria-pressed="false">Drawer opening</button><button class="gallery-tab" data-task="close" aria-pressed="false">Drawer closing</button><button class="gallery-tab" data-task="cup" aria-pressed="true">Cup pick & place</button></div><div class="demo-panel"><div class="demo-heading"><div><span class="number">RECORDED EXECUTION</span><h3 id="demo-title">Cup pick & place</h3></div><div class="demo-options"><div role="group" aria-label="Camera viewpoint"><button class="option" data-view="1" aria-pressed="true">View 1</button><button class="option" data-view="2" aria-pressed="false">View 2</button></div><div role="group" aria-label="Observation modality"><button class="option" data-mode="rgb" aria-pressed="true">RGB</button><button class="option" data-mode="depth" aria-pressed="false">Depth</button></div></div></div><video id="demo-video" controls muted loop playsinline preload="metadata" poster="assets/cup-1.jpg" src="assets/cup-1-rgb.mp4" aria-label="Real-robot manipulation demonstration"></video><p class="video-caption" id="demo-caption">Cup pick & place · View 1 · RGB observation</p></div><p class="table-note">Full-task success is reported as mean ± standard deviation over three seeds, with 30 trials per seed. Models are frozen during real-world evaluation. The 60-second robot-execution budget excludes inference and search time.</p><div class="rollout-block"><h3>Multi-view RGB-D rollout sequences</h3><p>Inspect the paper’s frame sequences alongside the videos. RGB frames appear on the left and depth frames on the right; time advances left to right, then top to bottom.</p><div class="gallery-tabs" role="group" aria-label="Choose rollout figure"><button class="gallery-tab" data-rollout="cup-view1" aria-pressed="true">Cup · View 1</button><button class="gallery-tab" data-rollout="cup-view2" aria-pressed="false">Cup · View 2</button><button class="gallery-tab" data-rollout="drawer-view1" aria-pressed="false">Drawer · View 1</button><button class="gallery-tab" data-rollout="drawer-view2" aria-pressed="false">Drawer · View 2</button></div><figure class="gallery-panel"><button class="figure-zoom" id="rollout-zoom" data-zoom="assets/cup-view1.webp" aria-label="Enlarge rollout figure"><img id="rollout-image" src="assets/cup-view1.webp" loading="lazy" decoding="async" alt="Multi-view RGB-D rollout of cup picking and placing, viewpoint 1." width="2600" height="882"><span aria-hidden="true">↗</span></button><figcaption id="rollout-caption"><strong>Cup picking and placing · View 1.</strong> Recorded RGB-D observations during real-robot manipulation.</figcaption></figure></div></div></section>
-<section id="ablations" class="tinted"><div class="container"><p class="eyebrow">CONTROLLED ABLATIONS</p><h2>What makes the shared state effective?</h2><p class="explanation">Within-model interventions isolate geometry, information sharing, and temporal supervision. L1 and cosine aggregate three prediction tasks; success rate aggregates 50 Meta-World tasks and two real-world tasks, following the paper’s ablation protocol.</p><div class="ablation-grid"><figure class=""><button class="figure-zoom" data-zoom="assets/ablation_geometry.webp" aria-label="Enlarge Geometry-grounded state."><img src="assets/ablation_geometry.webp" loading="lazy" decoding="async" alt="Ablation of depth content and metric geometry." width="918" height="531"><span aria-hidden="true">↗</span></button><figcaption><strong>Geometry-grounded state.</strong> Depth content and metric coordinates both contribute. Combining them raises success from 76.8% to 83.4% and reduces L1 from 0.408 to 0.340.</figcaption></figure><figure class=""><button class="figure-zoom" data-zoom="assets/ablation_sharing.webp" aria-label="Enlarge Sharing and spatial readout."><img src="assets/ablation_sharing.webp" loading="lazy" decoding="async" alt="Ablation of feature sharing and spatial readout." width="918" height="531"><span aria-hidden="true">↗</span></button><figcaption><strong>Sharing and spatial readout.</strong> Removing private decoding increases L1 from 0.340 to 0.390, with success at 83.2% versus 83.4%. Private paths primarily improve visual readout.</figcaption></figure><figure class=""><button class="figure-zoom" data-zoom="assets/ablation_temporal.webp" aria-label="Enlarge Temporal and physical supervision."><img src="assets/ablation_temporal.webp" loading="lazy" decoding="async" alt="Ablation of temporal prediction and physical grounding." width="918" height="531"><span aria-hidden="true">↗</span></button><figcaption><strong>Temporal and physical supervision.</strong> Removing future-state matching lowers success from 83.4% to 79.5%. Removing FK regularization gives 82.5%, with direct physical labels retained.</figcaption></figure></div></div></section>
-<section id="scope"><div class="container reading"><h2>Scope and future directions</h2><p>Real-world evaluation uses calibrated fixed external cameras, embodiment-specific training, and matched indoor workspaces for drawer and cup manipulation. Moving cameras, zero-shot transfer across embodiments, broader workspace changes, and larger displacements with newly visible surfaces remain directions for further study.</p><p>The temporal comparisons measure forecasting conditioned on recorded actions and proprioception. Control rollouts instead use predicted proprioception. Feature accuracy alone does not establish precise physical trajectories or action sensitivity in moving regions.</p></div></section>
-<section id="bibtex" class="tinted"><div class="container reading"><div class="cite-head"><h2>BibTeX</h2><button id="copy-citation" class="copy">Copy citation</button></div><pre><code id="citation">@misc{liang2026depstatejepa,
-  title = {DepState-JEPA: Learning Depth-Grounded State Representation for Visual Perception and Manipulation},
-  author = {Liang, Xiujian and Na, Liuyuan and Du, Zehao and Xu, Jiacheng and Song, Weixi and Sun, Mingyang and Ma, Xingjun and Lu, Cewu and Sun, Jianhua},
-  year = {2026},
+  <header class="masthead">
+    <div class="wrap nav-row">
+      <a class="wordmark" href="#home">
+        <span class="brand-symbol" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" width="26" height="26">
+            <rect x="1" y="1" width="38" height="38" rx="10" fill="#EFF6FF" stroke="#DBEAFE" stroke-width="1.2"/>
+            <path d="m8 26 12 6.5L32 26M8 21.5 20 28l12-6.5" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="m8 17 12-6.5L32 17 20 23.5 8 17Z" fill="#1d4ed8" fill-opacity=".12" stroke="#1d4ed8" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="20" cy="17" r="2" fill="#1d4ed8"/>
+          </svg>
+        </span>
+        <span>DepState-JEPA</span>
+      </a>
+      <nav aria-label="Page sections">
+        <a href="#abstract">Overview</a>
+        <a href="#method">Method</a>
+        <a href="#spatial">Perception</a>
+        <a href="#prediction">Prediction</a>
+        <a href="#control">Robotics</a>
+        <a href="#demos">Demos</a>
+        <a href="#ablations">Ablations</a>
+        <a href="#bibtex">Citation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="wrap hero-inner">
+        <div class="venue-bar">
+          <span class="venue-pill">arXiv:2610.29246</span>
+          <span class="venue-sep" aria-hidden="true">/</span>
+          <span class="venue-note">Geometry &middot; Prediction &middot; Manipulation</span>
+        </div>
+
+        <h1 class="paper-title">DepState-JEPA</h1>
+        <p class="paper-subtitle">Learning Depth-Grounded State Representation for Visual Perception and Manipulation</p>
+
+        <ul class="authors" aria-label="Authors">
+          <li>Xiujian Liang<sup>1,2</sup></li>
+          <li>Liuyuan Na<sup>2,3</sup></li>
+          <li>Zehao Du<sup>3</sup></li>
+          <li>Jiacheng Xu<sup>4</sup></li>
+          <li>Weixi Song<sup>5,2</sup></li>
+          <li>Mingyang Sun<sup>5,2</sup></li>
+          <li>Xingjun Ma<sup>1,2</sup></li>
+          <li>Cewu Lu<sup>2,3</sup></li>
+          <li>Jianhua Sun<sup>2,3</sup></li>
+        </ul>
+        <p class="affiliations">
+          <span><sup>1</sup>Fudan University</span>
+          <span><sup>2</sup>Shanghai Innovation Institute (SII)</span>
+          <span><sup>3</sup>Shanghai Jiao Tong University</span>
+          <span><sup>4</sup>Shandong University</span>
+          <span><sup>5</sup>Zhejiang University</span>
+        </p>
+
+        <div class="logo-strip" aria-label="Author institutions">
+          <a href="https://www.fudan.edu.cn/" target="_blank" rel="noopener" title="Fudan University"><img src="assets/logo-fdu.webp" alt="Fudan University" width="222" height="64"></a>
+          <a href="https://www.sii.edu.cn/" target="_blank" rel="noopener" title="Shanghai Innovation Institute"><img src="assets/logo-sii.svg" alt="Shanghai Innovation Institute" width="285" height="80"></a>
+          <a href="https://www.sjtu.edu.cn/" target="_blank" rel="noopener" title="Shanghai Jiao Tong University"><img src="assets/logo-sjtu-horizontal.webp" alt="Shanghai Jiao Tong University" width="600" height="197"></a>
+          <a href="https://www.sdu.edu.cn/" target="_blank" rel="noopener" title="Shandong University"><img src="assets/logo-sdu.svg" alt="Shandong University" width="524" height="162"></a>
+          <a href="https://www.zju.edu.cn/" target="_blank" rel="noopener" title="Zhejiang University"><img src="assets/logo-zju-blue.svg" alt="Zhejiang University" width="192" height="57"></a>
+        </div>
+
+        <div class="actions">
+          <a class="button primary" href="https://arxiv.org/abs/2610.29246" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>arXiv</span>
+          </a>
+          <a class="button secondary" href="assets/paper.pdf" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Paper PDF</span>
+          </a>
+          <button type="button" class="button secondary" data-coming-soon="Code">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>Code (Coming Soon)</span>
+          </button>
+          <a class="button secondary" href="#demos">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Robot Demos</span>
+          </a>
+          <a class="button secondary" href="#bibtex">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11h-4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.667-1.333 4.333-4 5"/><path d="M19 11h-4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6c0 2.667-1.333 4.333-4 5"/></svg>
+            <span>BibTeX</span>
+          </a>
+          <span class="sr-only" role="status" id="release-status"></span>
+        </div>
+
+        <div class="hero-film">
+          <div class="film-grid">
+            <div class="film-channel">
+              <video id="hero-rgb" autoplay muted loop playsinline preload="metadata" poster="assets/cup-1.jpg" aria-label="RGB observation of real-robot cup picking and placing">
+                <source src="assets/cup-1-rgb.mp4" type="video/mp4">
+              </video>
+              <span class="channel-tag">RGB Observation</span>
+            </div>
+            <div class="film-channel">
+              <video id="hero-depth" autoplay muted loop playsinline preload="metadata" poster="assets/hero-depth.jpg" aria-label="Depth observation of the same real-robot cup manipulation">
+                <source src="assets/cup-1-depth.mp4" type="video/mp4">
+              </video>
+              <span class="channel-tag">Depth Observation</span>
+            </div>
+          </div>
+          <div class="film-controls">
+            <span class="film-story">From where things are &rarr; what actions change</span>
+            <div class="film-meta">
+              <span id="film-clock">00:00</span>
+              <span class="film-sep">/</span>
+              <span id="film-length">--:--</span>
+              <button type="button" id="film-toggle" class="film-btn" aria-label="Pause overview video">&#10074;&#10074;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scoreband" aria-label="Key benchmark highlights">
+      <div class="wrap scores">
+        <div>
+          <strong>0.088</strong>
+          <span>NYUv2 monocular AbsRel &darr;</span>
+        </div>
+        <div>
+          <strong>86.0 <small>mIoU</small></strong>
+          <span>VOC12 semantic segmentation &uarr;</span>
+        </div>
+        <div>
+          <strong>90.1<small>%</small></strong>
+          <span>Meta-World latent MPC success &uarr;</span>
+        </div>
+        <div>
+          <strong>81.1<small>%</small> / 78.9<small>%</small></strong>
+          <span>Real-world drawer &amp; cup MPC &uarr;</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="abstract" class="wrap section">
+      <div class="two-column">
+        <div>
+          <p class="kicker">Overview &amp; Abstract</p>
+          <h2>Understand where things are before predicting what actions change.</h2>
+          <div class="pillar-grid">
+            <article class="pillar-card">
+              <span class="pillar-tag">01 &middot; Observation</span>
+              <h3>RGB + Metric Depth</h3>
+              <p>Independent encoders preserve visual detail and lift features into a common 3D coordinate frame.</p>
+            </article>
+            <article class="pillar-card">
+              <span class="pillar-tag">02 &middot; Shared State</span>
+              <h3>DepState Interface</h3>
+              <p>Learned queries aggregate shared 3D dynamics while keeping modality-private decoding memory fixed.</p>
+            </article>
+            <article class="pillar-card">
+              <span class="pillar-tag">03 &middot; Control</span>
+              <h3>Forecasting &amp; MPC</h3>
+              <p>Unified readouts support 32-step visual forecasting, policy learning, and sim-to-real manipulation.</p>
+            </article>
+          </div>
+        </div>
+        <div class="body-copy">
+          <p>Predictive representations for robot manipulation should connect scene geometry with the state changes induced by actions. Our intuition is that understanding what an action will change starts with understanding where things are: complementary RGB and depth observations ground a common scene representation from which to infer those changes.</p>
+          <p>Guided by this intuition, we introduce <strong>DepState-JEPA</strong>, a dual-stream RGB&ndash;Depth joint-embedding predictive architecture that connects spatial understanding with action-conditioned prediction through a shared latent state, <strong>DepState</strong>. Built on V-JEPA 2.1, the framework uses depth both as a complementary observation stream and to ground both modalities in metric 3D space, aggregating shared information into DepState while retaining modality-private features for decoding.</p>
+          <p>Ray-conditioned readouts predict local features without target depth; after an action-conditioned transition, the same decoders predict future RGB and depth features using the predicted state and fixed initial private features. Within-model ablations confirm consistent contributions from depth content, metric coordinates, future-state matching, and calibrated FK regularization.</p>
+        </div>
+      </div>
+
+      <figure class="figure-card figure-gap">
+        <a href="assets/teaser.webp" class="zoomable" data-lightbox data-caption="From where things are to what actions change. Complementary RGB and depth observations ground DepState in metric 3D space for spatial perception, action-conditioned forecasting, and robot manipulation.">
+          <img src="assets/teaser.webp" width="2000" height="724" loading="lazy" alt="DepState-JEPA connects complementary RGB and depth observations, a depth-grounded shared state, and visual perception and manipulation.">
+          <span class="zoom-badge" aria-hidden="true">Click to enlarge</span>
+        </a>
+        <figcaption><strong>From where things are to what actions change.</strong> Complementary RGB and depth observations ground a common latent state in metric 3D space, unifying spatial queries, action-conditioned feature forecasting, and sim-to-real manipulation.</figcaption>
+      </figure>
+    </section>
+
+    <section id="method" class="tinted">
+      <div class="wrap section">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Method</p>
+            <h2>One depth-grounded state with spatial &amp; temporal readouts</h2>
+          </div>
+          <p class="section-intro">Visible depth and camera calibration lift RGB and depth encoders into metric 3D space. Learned queries aggregate shared dynamics into DepState while modality-private decoding detail stays anchored at rollout.</p>
+        </div>
+
+        <figure class="figure-card">
+          <a href="assets/method.webp" class="zoomable" data-lightbox data-caption="DepState-JEPA architecture: independent RGB/depth encoders, metric 3D grounding, shared-private projection, action-conditioned state transitions, and ray-conditioned decoders.">
+            <img src="assets/method.webp" width="2200" height="1287" loading="lazy" alt="Architecture with independent encoders, metric 3D grounding, shared-private projection, action-conditioned transitions and ray-conditioned decoding.">
+            <span class="zoom-badge" aria-hidden="true">Click to enlarge</span>
+          </a>
+          <figcaption><strong>A shared interface between geometry and dynamics.</strong> Visible depth and camera calibration ground both streams in 3D. Learned aggregation constructs DepState while private features preserve modality-specific detail; unified readouts decode current or predicted future states.</figcaption>
+        </figure>
+
+        <div class="modules">
+          <article>
+            <span class="mod-num">Component 01</span>
+            <h3>Depth-Grounded State Construction</h3>
+            <p>RGB and depth features are lifted via visible depth and camera intrinsics. Shared&ndash;private projections separate cross-modal aggregation from modality-specific decoding.</p>
+          </article>
+          <article>
+            <span class="mod-num">Component 02</span>
+            <h3>Ray-Conditioned Feature Prediction</h3>
+            <p>Local features are queried directly by camera rays without requiring target depth, enabling both masked spatial completion and future visual feature rollout.</p>
+          </article>
+          <article>
+            <span class="mod-num">Component 03</span>
+            <h3>Physically Supervised Dynamics</h3>
+            <p>Action-conditioned transitions predict next states while recursive proprioception, object-trajectory targets, and calibrated forward kinematics regularize dynamics.</p>
+          </article>
+        </div>
+
+        <div class="stage-grid">
+          <div class="stage-card">
+            <span class="stage-label">Stage A &middot; RGB-D Adaptation</span>
+            <h3>Spatial &amp; Temporal Pre-Training</h3>
+            <p>Learns geometric and temporal representations from images and video via masked shared-feature completion and dense modality feature prediction.</p>
+          </div>
+          <div class="stage-card">
+            <span class="stage-label">Stage B &middot; Robot Post-Training</span>
+            <h3>Action-Conditioned Rollouts &amp; Physics</h3>
+            <p>Learns action-conditioned transitions and physical readouts with future-state matching, physical trajectory targets, and RGB-D adaptation replay.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="spatial" class="wrap section">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Spatial Perception</p>
+          <h2>Stronger visual representations after RGB-D adaptation</h2>
+        </div>
+        <p class="section-intro">Frozen probes evaluate NYUv2 monocular depth and VOC12 semantic segmentation, while held-out LingBot-Depth masked RGB-D completion evaluates the shared state and decoding paths.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption><strong>Table 1.</strong> Frozen linear probes on NYUv2 / VOC12 and masked RGB-D completion on held-out LingBot-Depth scenes. 3D-JEPA uses point clouds and is omitted from RGB probes. <sup>&dagger;</sup> Method-specific adaptation.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Method</th>
+              <th scope="col">NYUv2 AbsRel &darr;</th>
+              <th scope="col">NYUv2 RMSE &darr;</th>
+              <th scope="col">VOC12 mIoU &uarr;</th>
+              <th scope="col">Completion L1 &darr;</th>
+              <th scope="col">Completion Cosine &uarr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">LeJEPA</th><td>0.137</td><td>0.490</td><td>76.0</td><td>0.352</td><td>0.891</td></tr>
+            <tr><th scope="row">V-JEPA 2</th><td>0.188</td><td>0.642</td><td>63.9</td><td>0.428</td><td>0.843</td></tr>
+            <tr><th scope="row">V-JEPA 2.1</th><td>0.098</td><td>0.350</td><td>84.7</td><td>0.298</td><td>0.931</td></tr>
+            <tr><th scope="row">3D-JEPA <sup>&dagger;</sup></th><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>0.283</td><td>0.938</td></tr>
+            <tr><th scope="row">LeMuMo-JEPA <sup>&dagger;</sup></th><td>0.097</td><td>0.345</td><td>84.2</td><td>0.291</td><td>0.936</td></tr>
+            <tr><th scope="row">JEPADepth</th><td>0.090</td><td>0.323</td><td>84.5</td><td>0.312</td><td>0.923</td></tr>
+            <tr class="highlight"><th scope="row">DepState-JEPA (Ours)</th><td>0.088</td><td>0.316</td><td>86.0</td><td>0.247</td><td>0.951</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="switcher-bar">
+        <div class="pill-group" role="group" aria-label="Spatial visualization">
+          <button type="button" class="pill-btn" data-spatial="depth" aria-pressed="true">Monocular Depth (NYUv2)</button>
+          <button type="button" class="pill-btn" data-spatial="segmentation" aria-pressed="false">Semantic Segmentation (VOC12)</button>
+        </div>
+      </div>
+
+      <figure class="figure-card">
+        <a href="assets/spatial-depth.webp" id="spatial-zoom" class="zoomable" data-lightbox data-caption="Monocular depth estimation on NYUv2. Frozen encoder probes read predicted geometry against RGB inputs and ground-truth metric depth.">
+          <img id="spatial-image" src="assets/spatial-depth.webp" width="2600" height="1656" loading="lazy" alt="Monocular depth estimation comparisons on NYUv2 from the paper.">
+          <span class="zoom-badge" aria-hidden="true">Click to enlarge</span>
+        </a>
+        <figcaption><strong id="spatial-caption-title">Monocular depth estimation on NYUv2.</strong> <span id="spatial-caption">Task-specific probes read frozen encoder features. RGB inputs and ground-truth depth are shown as references, with a common metric color scale for predicted depth.</span></figcaption>
+      </figure>
+    </section>
+
+    <section id="prediction" class="tinted">
+      <div class="wrap section">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Visual Prediction</p>
+            <h2>Predicting visual features across horizons</h2>
+          </div>
+          <p class="section-intro">Conditioned on initial observations and recorded actions/proprioception, frozen linear readouts map future feature forecasts up to 32 steps into a common V-JEPA 2.1 RGB reference space.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <caption><strong>Table 2.</strong> Action-conditioned multi-step visual feature forecasting (cosine similarity in shared V-JEPA 2.1 RGB reference space &uarr;). Initial private memory stays fixed during DepState-JEPA rollout. <sup>&dagger;</sup> Method-specific AC adaptation.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Method</th>
+                <th scope="col">1 step &uarr;</th>
+                <th scope="col">8 steps &uarr;</th>
+                <th scope="col">16 steps &uarr;</th>
+                <th scope="col">24 steps &uarr;</th>
+                <th scope="col">32 steps &uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">V-JEPA 2-AC</th><td>0.916</td><td>0.792</td><td>0.701</td><td>0.646</td><td>0.598</td></tr>
+              <tr><th scope="row">V-JEPA 2.1-AC</th><td>0.967</td><td>0.874</td><td>0.781</td><td>0.702</td><td>0.636</td></tr>
+              <tr><th scope="row">3D-JEPA-AC <sup>&dagger;</sup></th><td>0.968</td><td>0.879</td><td>0.789</td><td>0.711</td><td>0.647</td></tr>
+              <tr><th scope="row">LeMuMo-JEPA-AC <sup>&dagger;</sup></th><td>0.969</td><td>0.882</td><td>0.778</td><td>0.694</td><td>0.627</td></tr>
+              <tr class="highlight"><th scope="row">DepState-JEPA-AC (Ours)</th><td>0.976</td><td>0.903</td><td>0.851</td><td>0.811</td><td>0.779</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure-card figure-gap">
+          <a href="assets/predictions.webp" class="zoomable" data-lightbox data-caption="PCA visualizations of masked spatial completion and multi-step temporal visual feature forecasting conditioned on recorded actions and proprioception.">
+            <img src="assets/predictions.webp" width="2000" height="851" loading="lazy" alt="PCA visualizations of spatial completion and multi-step visual feature forecasting.">
+            <span class="zoom-badge" aria-hidden="true">Click to enlarge</span>
+          </a>
+          <figcaption><strong>Complete the present, forecast future features.</strong> PCA visualizations of masked spatial completion and 32-step temporal feature prediction (visualized in feature space rather than synthesized RGB pixels).</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="control" class="wrap section">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Embodied Control</p>
+          <h2>From learned latent rollouts to real-robot manipulation</h2>
+        </div>
+        <p class="section-intro">Evaluated across 20 DeepMind Control tasks, 50 Meta-World tasks, and zero-shot sim-to-real visual-goal MPC on physical drawer and cup manipulation.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption><strong>Table 3.</strong> Online policy learning (20 DMC &amp; 50 Meta-World tasks), latent MPC, and real-world visual-goal MPC (mean &plusmn; std over 3 seeds, 30 trials/seed).</caption>
+          <thead>
+            <tr>
+              <th rowspan="2" scope="col">Method</th>
+              <th colspan="2" scope="colgroup">Online Policy Learning</th>
+              <th colspan="2" scope="colgroup">Latent MPC</th>
+              <th colspan="2" scope="colgroup">Sim-to-Real MPC</th>
+            </tr>
+            <tr class="subhead">
+              <th>DMC Return &uarr;</th><th>MW Success (%) &uarr;</th>
+              <th>DMC Return &uarr;</th><th>MW Success (%) &uarr;</th>
+              <th>Drawer (%) &uarr;</th><th>Cup (%) &uarr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">V-JEPA 2-AC</th><td>682.4 <small>&plusmn; 14.7</small></td><td>52.8 <small>&plusmn; 2.8</small></td><td>736.5 <small>&plusmn; 15.3</small></td><td>66.4 <small>&plusmn; 2.4</small></td><td>45.6 <small>&plusmn; 5.1</small></td><td>41.1 <small>&plusmn; 5.1</small></td></tr>
+            <tr><th scope="row">V-JEPA 2.1-AC</th><td>763.8 <small>&plusmn; 15.4</small></td><td>68.6 <small>&plusmn; 2.3</small></td><td>807.2 <small>&plusmn; 15.0</small></td><td>81.2 <small>&plusmn; 2.6</small></td><td>66.7 <small>&plusmn; 6.7</small></td><td>64.4 <small>&plusmn; 5.1</small></td></tr>
+            <tr><th scope="row">3D-JEPA-AC <sup>&dagger;</sup></th><td>784.4 <small>&plusmn; 12.6</small></td><td>72.3 <small>&plusmn; 2.6</small></td><td>826.4 <small>&plusmn; 18.2</small></td><td>85.6 <small>&plusmn; 3.2</small></td><td>73.3 <small>&plusmn; 5.8</small></td><td>71.1 <small>&plusmn; 5.1</small></td></tr>
+            <tr><th scope="row">LeMuMo-JEPA-AC <sup>&dagger;</sup></th><td>790.4 <small>&plusmn; 16.1</small></td><td>73.2 <small>&plusmn; 2.5</small></td><td>837.5 <small>&plusmn; 13.6</small></td><td>87.8 <small>&plusmn; 2.2</small></td><td>75.6 <small>&plusmn; 6.9</small></td><td>74.4 <small>&plusmn; 8.4</small></td></tr>
+            <tr class="highlight"><th scope="row">DepState-JEPA-AC (Ours)</th><td>813.2 <small>&plusmn; 14.3</small></td><td>77.1 <small>&plusmn; 2.8</small></td><td>857.8 <small>&plusmn; 17.8</small></td><td>90.1 <small>&plusmn; 2.8</small></td><td>81.1 <small>&plusmn; 5.1</small></td><td>78.9 <small>&plusmn; 3.8</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="figure-card figure-gap">
+        <a href="assets/robot-setup.webp" class="zoomable" data-lightbox data-caption="Matched simulation and real-world manipulation workspaces with dual RGB-D camera viewpoints for drawer opening/closing and cup picking/placing.">
+          <img src="assets/robot-setup.webp" width="2600" height="1096" loading="lazy" alt="Simulation and real-world workspaces with two viewpoints of RGB-D manipulation rollouts.">
+          <span class="zoom-badge" aria-hidden="true">Click to enlarge</span>
+        </a>
+        <figcaption><strong>Matched environments from simulation to physical robot.</strong> Simulation-trained models remain frozen during real-world visual-goal MPC on drawer opening/closing and cup pick-and-place across multiple RGB-D viewpoints.</figcaption>
+      </figure>
+    </section>
+
+    <section id="demos" class="tinted">
+      <div class="wrap section">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Real-Robot Demonstrations</p>
+            <h2>RGB &amp; Depth manipulation rollouts</h2>
+          </div>
+          <p class="section-intro">Inspect recorded real-robot trials across three action sequences, two external camera views, and synchronized RGB / Depth observation streams (60-second execution budget).</p>
+        </div>
+
+        <div class="switcher-bar">
+          <div class="pill-group" role="group" aria-label="Choose manipulation sequence">
+            <button type="button" class="pill-btn" data-task="cup" aria-pressed="true">Cup Pick &amp; Place</button>
+            <button type="button" class="pill-btn" data-task="drawer" aria-pressed="false">Drawer Opening</button>
+            <button type="button" class="pill-btn" data-task="close" aria-pressed="false">Drawer Closing</button>
+          </div>
+          <div class="demo-controls">
+            <div class="seg-group" role="group" aria-label="Camera viewpoint">
+              <button type="button" class="seg-btn" data-view="1" aria-pressed="true">View 1</button>
+              <button type="button" class="seg-btn" data-view="2" aria-pressed="false">View 2</button>
+            </div>
+            <div class="seg-group" role="group" aria-label="Observation modality">
+              <button type="button" class="seg-btn" data-mode="rgb" aria-pressed="true">RGB</button>
+              <button type="button" class="seg-btn" data-mode="depth" aria-pressed="false">Depth</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="figure-card demo-stage">
+          <div class="demo-bar">
+            <strong id="demo-title">Cup pick &amp; place</strong>
+            <span id="demo-caption">Cup pick &amp; place &middot; View 1 &middot; RGB observation</span>
+          </div>
+          <video id="demo-video" controls muted loop playsinline preload="metadata" poster="assets/cup-1.jpg" src="assets/cup-1-rgb.mp4" aria-label="Real-robot manipulation demonstration"></video>
+        </div>
+
+        <div class="rollout-header">
+          <div>
+            <h3>Multi-view RGB-D frame sequences</h3>
+            <p>RGB frames appear on the left and metric depth frames on the right; time advances left to right.</p>
+          </div>
+          <div class="pill-group" role="group" aria-label="Choose rollout figure">
+            <button type="button" class="pill-btn" data-rollout="cup-view1" aria-pressed="true">Cup &middot; View 1</button>
+            <button type="button" class="pill-btn" data-rollout="cup-view2" aria-pressed="false">Cup &middot; View 2</button>
+            <button type="button" class="pill-btn" data-rollout="drawer-view1" aria-pressed="false">Drawer &middot; View 1</button>
+            <button type="button" class="pill-btn" data-rollout="drawer-view2" aria-pressed="false">Drawer &middot; View 2</button>
+          </div>
+        </div>
+
+        <figure class="figure-card">
+          <a href="assets/cup-view1.webp" id="rollout-zoom" class="zoomable" data-lightbox data-caption="Cup picking and placing (View 1): recorded RGB-D observations during physical robot execution.">
+            <img id="rollout-image" src="assets/cup-view1.webp" width="2600" height="882" loading="lazy" alt="Multi-view RGB-D rollout of cup picking and placing, viewpoint 1.">
+            <span class="zoom-badge" aria-hidden="true">Click to enlarge</span>
+          </a>
+          <figcaption id="rollout-caption"><strong>Cup picking and placing &middot; View 1.</strong> Recorded RGB-D observations during real-robot manipulation.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="ablations" class="wrap section">
+      <div class="section-head">
+        <div>
+          <p class="kicker">Controlled Ablations</p>
+          <h2>Isolating geometry, sharing &amp; temporal grounding</h2>
+        </div>
+        <p class="section-intro">L1 and cosine aggregate three prediction benchmarks; success rate aggregates 50 Meta-World tasks and two physical robot tasks under the paper's ablation protocol.</p>
+      </div>
+
+      <div class="ablation-grid">
+        <figure class="figure-card">
+          <a href="assets/ablation_geometry.webp" class="zoomable" data-lightbox data-caption="Geometry-grounded state: depth content and metric 3D coordinates raise manipulation success from 76.8% to 83.4% and reduce L1 from 0.408 to 0.340.">
+            <img src="assets/ablation_geometry.webp" width="918" height="531" loading="lazy" alt="Ablation of depth content and metric geometry.">
+            <span class="zoom-badge" aria-hidden="true">Click to enlarge</span>
+          </a>
+          <figcaption><strong>Geometry-grounded state.</strong> Depth content and metric coordinates lift success from 76.8% to 83.4% and cut L1 from 0.408 to 0.340.</figcaption>
+        </figure>
+
+        <figure class="figure-card">
+          <a href="assets/ablation_sharing.webp" class="zoomable" data-lightbox data-caption="Sharing and spatial readout: removing private decoding increases L1 from 0.340 to 0.390, demonstrating that private memory preserves visual readout fidelity.">
+            <img src="assets/ablation_sharing.webp" width="918" height="531" loading="lazy" alt="Ablation of feature sharing and spatial readout.">
+            <span class="zoom-badge" aria-hidden="true">Click to enlarge</span>
+          </a>
+          <figcaption><strong>Sharing &amp; spatial readout.</strong> Removing private decoding raises L1 from 0.340 to 0.390 (83.2% vs. 83.4% success), confirming its role in visual decoding.</figcaption>
+        </figure>
+
+        <figure class="figure-card">
+          <a href="assets/ablation_temporal.webp" class="zoomable" data-lightbox data-caption="Temporal and physical supervision: removing future-state matching drops success from 83.4% to 79.5%; removing FK regularization drops to 82.5%.">
+            <img src="assets/ablation_temporal.webp" width="918" height="531" loading="lazy" alt="Ablation of temporal prediction and physical grounding.">
+            <span class="zoom-badge" aria-hidden="true">Click to enlarge</span>
+          </a>
+          <figcaption><strong>Temporal &amp; physical supervision.</strong> Dropping future-state matching reduces success from 83.4% to 79.5%; removing FK regularization lowers success to 82.5%.</figcaption>
+        </figure>
+      </div>
+
+      <div class="scope-card">
+        <h3>Scope &amp; Future Directions</h3>
+        <p>Current real-world evaluation uses calibrated fixed external cameras, embodiment-specific training, and matched indoor workspaces for drawer and cup manipulation. Moving cameras, cross-embodiment transfer, broader workspace variation, and larger viewpoints with newly visible surfaces remain exciting directions for future work.</p>
+      </div>
+    </section>
+
+    <section id="bibtex" class="tinted">
+      <div class="wrap section" aria-labelledby="citation-heading">
+        <div class="citation-head">
+          <div>
+            <p class="kicker">Citation</p>
+            <h2 id="citation-heading">BibTeX</h2>
+          </div>
+          <div class="cite-actions">
+            <a class="copy-button" href="citation.bib" download>Download .bib</a>
+            <button type="button" class="copy-button" id="copy-citation">Copy BibTeX</button>
+          </div>
+        </div>
+        <pre class="citation-code"><code id="citation">@misc{liang2026depstatejepa,
+  title         = {DepState-JEPA: Learning Depth-Grounded State Representation for Visual Perception and Manipulation},
+  author        = {Liang, Xiujian and Na, Liuyuan and Du, Zehao and Xu, Jiacheng and Song, Weixi and Sun, Mingyang and Ma, Xingjun and Lu, Cewu and Sun, Jianhua},
+  year          = {2026},
   eprint        = {2610.29246},
   archivePrefix = {arXiv}
-}</code></pre><p id="copy-status" role="status" aria-live="polite"></p><a href="citation.bib" download class="citation-download">Download BibTeX ↓</a></div></section>
-</main><footer><div class="container"><strong>DepState-JEPA</strong><span>From where things are to what actions change.</span><span>Code coming soon · <a href="https://github.com/ShawnLeung-SII/depstate-jepa">Website source</a></span></div></footer>
-<dialog id="figure-dialog"><div class="dialog-bar"><span>DepState-JEPA · Research figure</span><button id="close-figure" aria-label="Close enlarged figure">Close ×</button></div><img id="expanded-figure" alt="Enlarged research figure"></dialog><script src="app.js?v=3"></script></body></html>
+}</code></pre>
+        <span class="sr-only" role="status" id="copy-status"></span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <span>DepState-JEPA &middot; arXiv:2610.29246</span>
+      <span>Fudan University &middot; SII &middot; SJTU &middot; Shandong University &middot; Zhejiang University</span>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <figure class="lightbox-dialog">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close enlarged view">&times;</button>
+      <img id="lightbox-img" src="" alt="">
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+</body>
+</html>
