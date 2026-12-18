@@ -4,8 +4,12 @@ document.querySelectorAll('[data-coming-soon]').forEach((button) => {
   button.addEventListener('click', () => {
     if (button.getAttribute('aria-disabled') === 'true') return;
     const resource = button.dataset.comingSoon;
+    const labelSpan = button.querySelector('span');
+    if (labelSpan) labelSpan.textContent = `${resource} · Coming Soon`;
+    else button.textContent = `${resource} · Coming Soon`;
+    button.setAttribute('aria-label', `${resource} coming soon`);
     button.setAttribute('aria-disabled', 'true');
-    if (releaseStatus) releaseStatus.textContent = `${resource} will be released soon.`;
+    if (releaseStatus) releaseStatus.textContent = `${resource} will be released shortly.`;
   });
 });
 
