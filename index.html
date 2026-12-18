@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/project-mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261218">
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -90,10 +90,6 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
             <span>arXiv</span>
           </a>
-          <a class="button secondary" href="assets/paper.pdf" target="_blank" rel="noopener">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Paper PDF</span>
-          </a>
           <button type="button" class="button secondary" data-coming-soon="Code">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
             <span>Code</span>
@@ -159,6 +155,14 @@
     </section>
 
     <section id="abstract" class="wrap section">
+      <figure class="figure-card figure-gap-bottom">
+        <a href="assets/teaser.webp" class="zoomable" data-lightbox data-caption="From where things are to what actions change. Complementary RGB and depth observations ground DepState in metric 3D space for spatial perception, action-conditioned forecasting, and robot manipulation.">
+          <img src="assets/teaser.webp" width="2000" height="724" loading="lazy" alt="DepState-JEPA connects complementary RGB and depth observations, a depth-grounded shared state, and visual perception and manipulation.">
+          <span class="zoom-badge" aria-hidden="true">Click to enlarge</span>
+        </a>
+        <figcaption><strong>From where things are to what actions change.</strong> Complementary RGB and depth observations ground a common latent state in metric 3D space, unifying spatial queries, action-conditioned feature forecasting, and sim-to-real manipulation.</figcaption>
+      </figure>
+
       <div class="two-column">
         <div>
           <p class="kicker">Overview &amp; Abstract</p>
@@ -187,14 +191,6 @@
           <p>Ray-conditioned readouts predict local features without target depth; after an action-conditioned transition, the same decoders predict future RGB and depth features using the predicted state and fixed initial private features. Within-model ablations confirm consistent contributions from depth content, metric coordinates, future-state matching, and calibrated FK regularization.</p>
         </div>
       </div>
-
-      <figure class="figure-card figure-gap">
-        <a href="assets/teaser.webp" class="zoomable" data-lightbox data-caption="From where things are to what actions change. Complementary RGB and depth observations ground DepState in metric 3D space for spatial perception, action-conditioned forecasting, and robot manipulation.">
-          <img src="assets/teaser.webp" width="2000" height="724" loading="lazy" alt="DepState-JEPA connects complementary RGB and depth observations, a depth-grounded shared state, and visual perception and manipulation.">
-          <span class="zoom-badge" aria-hidden="true">Click to enlarge</span>
-        </a>
-        <figcaption><strong>From where things are to what actions change.</strong> Complementary RGB and depth observations ground a common latent state in metric 3D space, unifying spatial queries, action-conditioned feature forecasting, and sim-to-real manipulation.</figcaption>
-      </figure>
     </section>
 
     <section id="method" class="tinted">
